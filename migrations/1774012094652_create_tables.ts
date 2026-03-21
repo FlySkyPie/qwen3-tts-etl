@@ -1,6 +1,10 @@
 import { Kysely, sql } from 'kysely'
 
 export async function up(db: Kysely<any>): Promise<void> {
+  /**
+   * @todo Implement migration according `src/models/clip.ts`
+   */
+
   await db.schema
     .createTable('person')
     .addColumn('id', 'integer', (col) => col.primaryKey())
