@@ -1,60 +1,66 @@
-import './style.css'
-import typescriptLogo from './assets/typescript.svg'
-import viteLogo from './assets/vite.svg'
-import heroImg from './assets/hero.png'
-import { setupCounter } from './counter.ts'
+import fs from "node:fs";
+import path from "node:path";
+import Papa from "papaparse";
 
-document.querySelector<HTMLDivElement>('#app')!.innerHTML = `
-<section id="center">
-  <div class="hero">
-    <img src="${heroImg}" class="base" width="170" height="179">
-    <img src="${typescriptLogo}" class="framework" alt="TypeScript logo"/>
-    <img src=${viteLogo} class="vite" alt="Vite logo" />
-  </div>
-  <div>
-    <h1>Get started</h1>
-    <p>Edit <code>src/main.ts</code> and save to test <code>HMR</code></p>
-  </div>
-  <button id="counter" type="button" class="counter"></button>
-</section>
+import type { RowItem } from "./interfaces/raw-item";
+import { db } from "./database";
 
-<div class="ticks"></div>
+const listPath = path.resolve(__dirname, "..", "data/invalidated.tsv");
+const file = fs.createReadStream(listPath);
 
-<section id="next-steps">
-  <div id="docs">
-    <svg class="icon" role="presentation" aria-hidden="true"><use href="/icons.svg#documentation-icon"></use></svg>
-    <h2>Documentation</h2>
-    <p>Your questions, answered</p>
-    <ul>
-      <li>
-        <a href="https://vite.dev/" target="_blank">
-          <img class="logo" src=${viteLogo} alt="" />
-          Explore Vite
-        </a>
-      </li>
-      <li>
-        <a href="https://www.typescriptlang.org" target="_blank">
-          <img class="button-icon" src="${typescriptLogo}" alt="">
-          Learn more
-        </a>
-      </li>
-    </ul>
-  </div>
-  <div id="social">
-    <svg class="icon" role="presentation" aria-hidden="true"><use href="/icons.svg#social-icon"></use></svg>
-    <h2>Connect with us</h2>
-    <p>Join the Vite community</p>
-    <ul>
-      <li><a href="https://github.com/vitejs/vite" target="_blank"><svg class="button-icon" role="presentation" aria-hidden="true"><use href="/icons.svg#github-icon"></use></svg>GitHub</a></li>
-      <li><a href="https://chat.vite.dev/" target="_blank"><svg class="button-icon" role="presentation" aria-hidden="true"><use href="/icons.svg#discord-icon"></use></svg>Discord</a></li>
-      <li><a href="https://x.com/vite_js" target="_blank"><svg class="button-icon" role="presentation" aria-hidden="true"><use href="/icons.svg#x-icon"></use></svg>X.com</a></li>
-      <li><a href="https://bsky.app/profile/vite.dev" target="_blank"><svg class="button-icon" role="presentation" aria-hidden="true"><use href="/icons.svg#bluesky-icon"></use></svg>Bluesky</a></li>
-    </ul>
-  </div>
-</section>
+Papa.parse(file, {
+  header: true,
+  worker: true,
+  step: async (results, parser) => {
+    parser.pause();
 
-<div class="ticks"></div>
-<section id="spacer"></section>
-`
+    const row = results.data as RowItem;
 
-setupCounter(document.querySelector<HTMLButtonElement>('#counter')!)
+    const personId: number = await (async () => {
+      const persons = await db
+        .selectFrom('person')
+        .select(['id'])
+        .where('client_id', '=', row.client_id)
+        .execute();
+
+      const existingPerson = persons[0];
+      if (existingPerson) {
+        return existingPerson.id;
+      }
+
+      const result = await db
+        .insertInto('person')
+        .values({
+          client_id: row.client_id,
+          age: row.age,
+          gender: row.gender,
+          accents: row.accents
+        })
+        .returningAll()
+        .executeTakeFirstOrThrow();
+
+      console.log("Person processed:", result.id);
+
+      return result.id;
+    })();
+
+    const result = await db
+      .insertInto('clip')
+      .values({
+        person_id: personId,
+        filename: row.path,
+        sentence: row.sentence,
+        up_votes: Number(row.up_votes) ?? 0,
+        down_votes: Number(row.down_votes) ?? 0,
+      })
+      .executeTakeFirst()
+
+    console.log("Clip processed:", result.insertId);
+
+    parser.resume();
+  },
+});
+
+// Papa.parse(file, config);
+
+// const csv = Papa.unparse(data[, config]);
