@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc && vite build",
-    "preview": "vite preview"
+    "migrate": "kysely migrate:latest"
   },
   "devDependencies": {
     "kysely-ctl": "^0.20.0",

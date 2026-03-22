@@ -9,7 +9,7 @@ import type {
 export interface ClipTable {
     id: Generated<number>
 
-    client_id: string;
+    person_id: number;
 
     filename: string;
 
@@ -18,12 +18,6 @@ export interface ClipTable {
     up_votes: number;
 
     down_votes: number;
-
-    age: string | null;
-
-    gender: string | null;
-
-    accents: string | null;
 
     created_at: ColumnType<Date, string | undefined, never>;
 };

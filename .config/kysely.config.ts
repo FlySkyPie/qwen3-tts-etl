@@ -8,27 +8,16 @@ import {
 import { defineConfig } from 'kysely-ctl'
 import SQLite from 'better-sqlite3'
 
+const dialect = new SqliteDialect({
+	database: new SQLite(path.resolve(__dirname, "../sqlite.db")),
+});
+
 export default defineConfig({
 	// replace me with a real dialect instance OR a dialect name + `dialectConfig` prop.
-	dialect: {
-		createAdapter() {
-			return new SqliteDialect({
-				database: new SQLite(path.resolve(__dirname, "../sqlite.db")),
-			});
-		},
-		createDriver() {
-			return new DummyDriver()
-		},
-		createIntrospector(db) {
-			return new PostgresIntrospector(db)
-		},
-		createQueryCompiler() {
-			return new PostgresQueryCompiler()
-		},
+	dialect: dialect,
+	migrations: {
+		migrationFolder: "migrations",
 	},
-	//   migrations: {
-	//     migrationFolder: "migrations",
-	//   },
 	//   plugins: [],
 	//   seeds: {
 	//     seedFolder: "seeds",
