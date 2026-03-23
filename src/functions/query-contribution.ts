@@ -9,6 +9,10 @@ export const queryContribution = async () => {
      * 
      */
     const result = await db.selectFrom('clip')
+        .select((eb) => [
+            eb.fn.countAll().as('contribution'),
+            'person_id'
+        ])
         .groupBy('person_id')
         .execute();
 
@@ -16,5 +20,3 @@ export const queryContribution = async () => {
 };
 
 
-const result = await queryContribution();
-console.log(result);
