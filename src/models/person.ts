@@ -1,5 +1,4 @@
 import type {
-    ColumnType,
     Generated,
     Insertable,
     Selectable,
@@ -7,6 +6,10 @@ import type {
 } from 'kysely'
 
 export interface PersonTable {
+    /**
+     * Due to requirement from Mozilla Common Voice, data usage not allowed identified voice contributor,
+     * this id used for internal recognization.
+     */
     id: Generated<number>
 
     client_id: string;
@@ -17,8 +20,6 @@ export interface PersonTable {
     gender: string | null;
 
     accents: string | null;
-
-    created_at: ColumnType<Date, string | undefined, never>;
 };
 
 export type Person = Selectable<PersonTable>;

@@ -1,5 +1,4 @@
 import type {
-    ColumnType,
     Generated,
     Insertable,
     Selectable,
@@ -13,13 +12,13 @@ export interface ClipTable {
 
     filename: string;
 
-    sentence: string;
+    sentence_id: string;
 
     up_votes: number;
 
     down_votes: number;
 
-    created_at: ColumnType<Date, string | undefined, never>;
+    validation: 0 | 1 | null;
 };
 
 export type Clip = Selectable<ClipTable>;

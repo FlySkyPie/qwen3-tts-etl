@@ -2,18 +2,13 @@ import { Kysely, sql } from 'kysely'
 
 export async function up(db: Kysely<any>): Promise<void> {
   await db.schema
-    .createTable('clip')
-    .addColumn('id', 'integer', (col) => col.primaryKey().autoIncrement())
-    .addColumn('person_id', 'integer', (col) =>
-      col.references('person.id').onDelete('cascade').notNull(),
-    )
-    .addColumn('filename', 'text', (col) => col.notNull())
+    .createTable('sentence')
+    .addColumn('id', 'text', (col) => col.primaryKey())
     .addColumn('sentence', 'text', (col) => col.notNull())
-    .addColumn('up_votes', 'integer', (col) => col.notNull())
-    .addColumn('down_votes', 'integer', (col) => col.notNull())
-    .addColumn('created_at', 'text', (col) =>
-      col.defaultTo(sql`CURRENT_TIMESTAMP`).notNull(),
-    )
+    .addColumn('variant', 'text')
+    .addColumn('sentence_domain', 'text')
+    .addColumn('source', 'text')
+    .addColumn('validated', 'boolean', (col) => col.notNull())
     .execute()
 
   await db.schema
@@ -23,9 +18,21 @@ export async function up(db: Kysely<any>): Promise<void> {
     .addColumn('age', 'text')
     .addColumn('gender', 'text')
     .addColumn('accents', 'text')
-    .addColumn('created_at', 'text', (col) =>
-      col.defaultTo(sql`CURRENT_TIMESTAMP`).notNull(),
+    .execute()
+
+  await db.schema
+    .createTable('clip')
+    .addColumn('id', 'integer', (col) => col.primaryKey().autoIncrement())
+    .addColumn('person_id', 'integer', (col) =>
+      col.references('person.id').onDelete('cascade').notNull(),
     )
+    .addColumn('filename', 'text', (col) => col.notNull())
+    .addColumn('sentence_id', 'text', (col) =>
+      col.references('sentence.id').onDelete('cascade').notNull(),
+    )
+    .addColumn('up_votes', 'integer', (col) => col.notNull())
+    .addColumn('down_votes', 'integer', (col) => col.notNull())
+    .addColumn('validation', 'boolean')
     .execute()
 
   await db.schema
@@ -33,9 +40,16 @@ export async function up(db: Kysely<any>): Promise<void> {
     .on('clip')
     .column('person_id')
     .execute()
+
+  await db.schema
+    .createIndex('clip_sentence_id_index')
+    .on('clip')
+    .column('sentence_id')
+    .execute()
 }
 
 export async function down(db: Kysely<any>): Promise<void> {
   await db.schema.dropTable('clip').execute();
   await db.schema.dropTable('person').execute();
+  await db.schema.dropTable('sentence').execute();
 }
