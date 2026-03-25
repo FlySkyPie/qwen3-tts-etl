@@ -5,7 +5,7 @@
 This module used to do ETL process of:
 
 - Extract: Mozilla Common Voice dataset (`cv-corpus-25.0-2026-03-09/zh_TW`)
-- Transform: `.tsv` → RDBMS
+- Transform: `.tsv` + `.mp3` → RDBMS
 - Load: SQLite database (`sqlite.db`)
 
 So that we can:
@@ -19,6 +19,7 @@ Those files are not tracked by Git, you need to setup first before run time scri
 
 ```
 data/
+├── clips/*.mp3
 ├── validated_sentences.tsv
 ├── unvalidated_sentences.tsv
 ├── other.tsv

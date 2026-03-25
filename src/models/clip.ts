@@ -1,14 +1,13 @@
 import type {
-    Generated,
     Insertable,
     Selectable,
     Updateable,
 } from 'kysely'
 
 export interface ClipTable {
-    id: Generated<number>
+    id: string;
 
-    person_id: number;
+    person_id: string;
 
     filename: string;
 
@@ -17,6 +16,8 @@ export interface ClipTable {
     up_votes: number;
 
     down_votes: number;
+
+    audio: Buffer;
 
     validation: 0 | 1 | null;
 };

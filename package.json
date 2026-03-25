@@ -17,6 +17,7 @@
     "@types/papaparse": "^5.5.2",
     "better-sqlite3": "^12.8.0",
     "kysely": "^0.28.14",
+    "nanoid": "^5.1.7",
     "papaparse": "^5.3.2",
     "vite-node": "^6.0.0"
   }

@@ -9,7 +9,7 @@ import { defineConfig } from 'kysely-ctl'
 import SQLite from 'better-sqlite3'
 
 const dialect = new SqliteDialect({
-	database: new SQLite(path.resolve(__dirname, "../sqlite.db")),
+	database: new SQLite(path.resolve(__dirname, "../data/sqlite.db")),
 });
 
 export default defineConfig({

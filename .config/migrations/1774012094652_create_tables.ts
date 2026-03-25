@@ -13,7 +13,7 @@ export async function up(db: Kysely<any>): Promise<void> {
 
   await db.schema
     .createTable('person')
-    .addColumn('id', 'integer', (col) => col.primaryKey().autoIncrement())
+    .addColumn('id', 'text', (col) => col.primaryKey())
     .addColumn('client_id', 'text', (col) => col.notNull())
     .addColumn('age', 'text')
     .addColumn('gender', 'text')
@@ -22,8 +22,8 @@ export async function up(db: Kysely<any>): Promise<void> {
 
   await db.schema
     .createTable('clip')
-    .addColumn('id', 'integer', (col) => col.primaryKey().autoIncrement())
-    .addColumn('person_id', 'integer', (col) =>
+    .addColumn('id', 'text', (col) => col.primaryKey())
+    .addColumn('person_id', 'text', (col) =>
       col.references('person.id').onDelete('cascade').notNull(),
     )
     .addColumn('filename', 'text', (col) => col.notNull())
@@ -33,6 +33,7 @@ export async function up(db: Kysely<any>): Promise<void> {
     .addColumn('up_votes', 'integer', (col) => col.notNull())
     .addColumn('down_votes', 'integer', (col) => col.notNull())
     .addColumn('validation', 'boolean')
+    .addColumn('audio', 'blob', (col) => col.notNull())
     .execute()
 
   await db.schema

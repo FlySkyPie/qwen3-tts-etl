@@ -1,5 +1,4 @@
 import type {
-    Generated,
     Insertable,
     Selectable,
     Updateable,
@@ -10,7 +9,7 @@ export interface PersonTable {
      * Due to requirement from Mozilla Common Voice, data usage not allowed identified voice contributor,
      * this id used for internal recognization.
      */
-    id: Generated<number>
+    id: string;
 
     client_id: string;
 

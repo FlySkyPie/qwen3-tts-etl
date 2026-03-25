@@ -4,7 +4,7 @@ import SQLite from 'better-sqlite3'
 import { Kysely, SqliteDialect } from 'kysely'
 import path from 'node:path';
 
-const dbPath = path.resolve(__dirname, "../sqlite.db");
+const dbPath = path.resolve(__dirname, "../data/sqlite.db");
 
 const dialect = new SqliteDialect({
     database: new SQLite(dbPath),
