@@ -14,7 +14,10 @@ const loadSentence = async (filename: string, isValidated = false) => {
     const listPath = path.resolve(__dirname, "../..", "data", filename);
     const file = fs.createReadStream(listPath);
 
-    return new Promise((resolve) => {
+    let trx = await db.startTransaction().execute();
+    let count = 0, total = 0;
+
+    return new Promise<void>((resolve) => {
         Papa.parse(file, {
             header: true,
             worker: true,
@@ -24,7 +27,7 @@ const loadSentence = async (filename: string, isValidated = false) => {
                 const row = results.data as SentenceRowItem;
 
                 await (async () => {
-                    const sentences = await db
+                    const sentences = await trx
                         .selectFrom('sentence')
                         .select(['id'])
                         .where('id', '=', row.sentence_id)
@@ -36,7 +39,7 @@ const loadSentence = async (filename: string, isValidated = false) => {
                         return existingSentence.id;
                     }
 
-                    const result = await db
+                    const result = await trx
                         .insertInto('sentence')
                         .values({
                             id: row.sentence_id,
@@ -50,14 +53,29 @@ const loadSentence = async (filename: string, isValidated = false) => {
                         .returningAll()
                         .executeTakeFirstOrThrow();
 
-                    console.log("Sentence processed:", result.id);
-
                     return result.id;
                 })();
 
+                total++;
+
+                if (count >= 1000) {
+                    await trx.commit().execute();
+                    trx = await db.startTransaction().execute();
+                    count = 0;
+                    console.log("Sentence batch processed...", total);
+                } else {
+                    count++;
+                }
+
+
                 parser.resume();
             },
-            complete: resolve,
+            complete: async () => {
+                await trx.commit().execute();
+                console.log("Sentence processed.", total);
+
+                resolve();
+            },
         });
     });
 };
