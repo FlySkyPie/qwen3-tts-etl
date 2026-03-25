@@ -31,5 +31,5 @@ data/
 ```shell
 pnpm install
 pnpm run migrate
-pnpm run import:sqlite
+pnpm run transform
 ```

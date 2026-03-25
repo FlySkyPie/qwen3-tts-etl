@@ -1,16 +1,22 @@
 import { db } from "../database";
 
+/**
+ * Simple script to check contribution of person.
+ */
 export const queryContribution = async () => {
-    /**
-     * @todo JOIN `person` table, so we have person table result with `contribution` statistics.
-     */
     const result = await db.selectFrom('clip')
-        .select((eb) => [
-            eb.fn.countAll().as('contribution'),
-            'person_id'
+        .innerJoin('person', 'clip.person_id', 'person.id')
+        .select(({ fn }) => [
+            'person.id',
+            'person.accents',
+            'person.age',
+            'person.client_id',
+            'person.gender',
+            
+            fn.countAll().as('contribution'),
         ])
         .groupBy('person_id')
-        .orderBy('contribution','desc')
+        .orderBy('contribution', 'desc')
         .execute();
 
     return result;
