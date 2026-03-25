@@ -8,7 +8,7 @@ import { db } from "../database";
 export const loadClips = async () => {
     await loadClip("invalidated.tsv", 0);
     await loadClip("other.tsv");
-    await loadClip("validated.tsv");
+    await loadClip("validated.tsv", 1);
 };
 
 export const loadClip = async (filename: string, isValidated: 0 | 1 | null = null) => {
