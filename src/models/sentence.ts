@@ -8,9 +8,9 @@ import type {
 export interface SentenceTable {
     id: string;
     sentence: string;
-    variant: string;
-    sentence_domain: string;
-    source: string;
+    variant: string | null;
+    sentence_domain: string | null;
+    source: string | null;
     validated: 0 | 1;
 }
 
