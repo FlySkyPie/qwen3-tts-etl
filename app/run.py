@@ -1,38 +1,71 @@
 from tqdm import tqdm
 
 from app.services.embedding import embedding
-from app.storage.sqlite import sqlite_db
+from app.services.graceful_killer import GracefulKiller
+from app.storage.data import sqlite_db
 from app.storage.milvus import milvus_client
+from app.storage.memory import memory_db
 
-table = sqlite_db["clip"]
+if __name__ == "__main__":
+    killer = GracefulKiller()
 
-batch = []
-count: int = 0
+    table = sqlite_db["clip"]
+    progress_tb = memory_db["progress"]
 
-for user in tqdm(table):
-    audio = user.pop("audio")
-    result = embedding(audio)
+    previous_progress = None
+    if len(progress_tb) > 0:
+        res = list(memory_db.query("SELECT * FROM progress ORDER BY id DESC LIMIT 1"))
+        if res:
+            previous_progress = res[0]
 
-    user.pop("up_votes")
-    user.pop("down_votes")
-    user.pop("filename")
-    batch.append(
-        {
-            **user,
-            "vector": result.data[0].embedding,
-        }
-    )
-    count += 1
+    continue_process = False
+    batch = []
 
-    if len(batch) >= 100:
+    for clip in tqdm(table):
+        if previous_progress:
+            if not continue_process:
+                if clip["id"] == previous_progress["checkpoint"]:
+                    continue_process = True
+                # Skip when checkpoint is not reached
+                continue
+
+        audio = clip.pop("audio")
+        result = embedding(audio)
+
+        # Remove fields not stored into milvus
+        clip.pop("up_votes", None)
+        clip.pop("down_votes", None)
+        clip.pop("filename", None)
+
+        batch.append(
+            {
+                **clip,
+                "vector": result.data[0].embedding,
+            }
+        )
+
+        if killer.kill_now:
+            print("Graceful exit...")
+            break
+
+        if len(batch) >= 100:
+            milvus_client.insert(
+                collection_name="collection_d_2048",
+                data=batch,
+            )
+            progress_tb.insert(dict(checkpoint=batch[-1]["id"]))
+            batch = []
+
+    if killer.kill_now:
+        # Milvus no longer available when signal is triggered.
+        batch = []
+    if batch:
         milvus_client.insert(
             collection_name="collection_d_2048",
             data=batch,
         )
-        batch = []
+        progress_tb.insert(dict(checkpoint=batch[-1]["id"]))
 
-if batch:
-    milvus_client.insert(
-        collection_name="collection_d_2048",
-        data=batch,
-    )
+    sqlite_db.close()
+    milvus_client.close()
+    memory_db.close()

@@ -17,7 +17,12 @@ So that we can do further processes:
 
 ### Embedding Instance
 
-Please setup following server first:
+```shell
+cd dev
+docker compose up
+```
+
+This would setup following server:
 
 https://github.com/FlySkyPie/qwen3-voice-embedding-server
 
@@ -36,6 +41,5 @@ data/
 
 ```shell
 pnpm install
-pnpm run migrate
-pnpm run transform
+pnpm run start
 ```
