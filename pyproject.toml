@@ -6,8 +6,9 @@ authors = [{ name = "Wei Ji (FlySkyPie)", email = "c445dj544@gmail.com" }]
 dependencies = [
     "python-datauri>=3.0.2",
     "openai>=2.29.0",
-    "pymilvus[milvus-lite]>=2.6.11",
+    "pymilvus[milvus_lite]>=2.6.11",
     "dataset>=1.6.2",
+    "setuptools<70.0.0",
 
 ]
 requires-python = "==3.12.*"
@@ -19,4 +20,4 @@ license = { text = "MIT" }
 distribution = false
 
 [tool.pdm.scripts]
-start.cmd = "python app/run.py"
+start.cmd = "python -m app.run"

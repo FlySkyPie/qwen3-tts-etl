@@ -1,11 +1,26 @@
 import dataset
 from pathlib import Path
 
-db_path = (Path(__file__).parent / "../data/clips.db").resolve()
-db = dataset.connect("sqlite:///" + str(db_path))
+from app.services.embedding import embedding
+from app.storage.sqlite import sqlite_db
+from app.storage.milvus import milvus_client
 
-
-table = db["clip"]
+table = sqlite_db["clip"]
 
 for user in table:
-    print(user["id"],user["audio"])
+    audio = user.pop("audio")
+    result = embedding(audio)
+
+    user.pop("up_votes")
+    user.pop("down_votes")
+    user.pop("filename")
+    milvus_client.insert(
+        collection_name="collection_d_2048",
+        data=[
+            {
+                **user,
+                "vector": result['data'][0]['embedding'],
+            }
+        ],
+    )
+    print(user["id"])
