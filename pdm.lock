@@ -5,7 +5,7 @@
 groups = ["default"]
 strategy = ["inherit_metadata"]
 lock_version = "4.5.0"
-content_hash = "sha256:8cc37fafe9331312a13565f69c8e2c72adb0e55598baf196d57b754680947992"
+content_hash = "sha256:e140e836f8c6a0a3f779fd1db2bdbc443a328901c887397337603985965db589"
 
 [[metadata.targets]]
 requires_python = "==3.12.*"
@@ -524,6 +524,7 @@ summary = "Python Sdk for Milvus"
 groups = ["default"]
 dependencies = [
     "milvus-lite>=2.4.0; sys_platform != \"win32\"",
+    "pymilvus==2.6.11",
     "pymilvus==2.6.11",
     "pymilvus==2.6.11",
     "pymilvus==2.6.11",
