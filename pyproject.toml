@@ -6,7 +6,6 @@ authors = [{ name = "Wei Ji (FlySkyPie)", email = "c445dj544@gmail.com" }]
 dependencies = [
     "python-datauri>=3.0.2",
     "openai>=2.29.0",
-    "pymilvus[milvus_lite]>=2.6.11",
     "dataset>=1.6.2",
     "setuptools<70.0.0",
     "tqdm>=4.67.3",

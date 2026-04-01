@@ -1,10 +1,13 @@
+from typing import List, Dict
 from tqdm import tqdm
+import json
 
 from app.services.embedding import embedding
 from app.services.graceful_killer import GracefulKiller
 from app.storage.data import sqlite_db
-from app.storage.milvus import milvus_client
+
 from app.storage.memory import memory_db
+from app.storage.vector import vector_db
 
 if __name__ == "__main__":
     killer = GracefulKiller()
@@ -19,7 +22,7 @@ if __name__ == "__main__":
             previous_progress = res[0]
 
     continue_process = False
-    batch = []
+    batch: List[Dict] = []
 
     for clip in tqdm(table):
         if previous_progress:
@@ -37,10 +40,13 @@ if __name__ == "__main__":
         clip.pop("down_votes", None)
         clip.pop("filename", None)
 
+        uid = clip.pop("id", None)
+
         batch.append(
             {
                 **clip,
-                "vector": result.data[0].embedding,
+                "uid": uid,
+                "vector": json.dumps(result.data[0].embedding),
             }
         )
 
@@ -49,23 +55,25 @@ if __name__ == "__main__":
             break
 
         if len(batch) >= 100:
-            milvus_client.insert(
-                collection_name="collection_d_2048",
-                data=batch,
-            )
-            progress_tb.insert(dict(checkpoint=batch[-1]["id"]))
+            vector_db.begin()
+            for item in batch:
+                vector_db["clip"].insert(item)
+            vector_db.commit()
+
+            progress_tb.insert(dict(checkpoint=batch[-1]["uid"]))
             batch = []
 
     if killer.kill_now:
         # Milvus no longer available when signal is triggered.
         batch = []
     if batch:
-        milvus_client.insert(
-            collection_name="collection_d_2048",
-            data=batch,
-        )
-        progress_tb.insert(dict(checkpoint=batch[-1]["id"]))
+        vector_db.begin()
+        for item in batch:
+            vector_db["clip"].insert(item)
+        vector_db.commit()
+
+        progress_tb.insert(dict(checkpoint=batch[-1]["uid"]))
 
     sqlite_db.close()
-    milvus_client.close()
+    vector_db.close()
     memory_db.close()
