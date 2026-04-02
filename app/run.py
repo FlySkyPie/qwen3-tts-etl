@@ -1,79 +1,55 @@
-from typing import List, Dict
+from typing import List
 from tqdm import tqdm
 import json
+from sklearn.decomposition import PCA
+import matplotlib.pyplot as plt
+import numpy as np
 
-from app.services.embedding import embedding
 from app.services.graceful_killer import GracefulKiller
-from app.storage.data import sqlite_db
-
-from app.storage.memory import memory_db
 from app.storage.vector import vector_db
+
+
+def randrange(n, vmin, vmax):
+    """
+    Helper function to make an array of random numbers having shape (n, )
+    with each number distributed Uniform(vmin, vmax).
+    """
+    return (vmax - vmin) * np.random.rand(n) + vmin
+
 
 if __name__ == "__main__":
     killer = GracefulKiller()
 
-    table = sqlite_db["clip"]
-    progress_tb = memory_db["progress"]
+    table = vector_db["clip"]
 
-    previous_progress = None
-    if len(progress_tb) > 0:
-        res = list(memory_db.query("SELECT * FROM progress ORDER BY id DESC LIMIT 1"))
-        if res:
-            previous_progress = res[0]
+    samples = vector_db.query(
+        "SELECT * FROM clip WHERE validation=1 ORDER BY RANDOM() LIMIT 1000"
+    )
 
-    continue_process = False
-    batch: List[Dict] = []
+    data: List[List[float]] = []
 
-    for clip in tqdm(table):
-        if previous_progress:
-            if not continue_process:
-                if clip["id"] == previous_progress["checkpoint"]:
-                    continue_process = True
-                # Skip when checkpoint is not reached
-                continue
+    for clip in tqdm(samples):
+        data.append(json.loads(clip["vector"]))
 
-        audio = clip.pop("audio")
-        result = embedding(audio)
+    n_components = 3
+    pca = PCA(n_components=n_components)
+    X_pca = pca.fit_transform(data)
+    y = 2048
 
-        # Remove fields not stored into milvus
-        clip.pop("up_votes", None)
-        clip.pop("down_votes", None)
-        clip.pop("filename", None)
+    n = 100
+    fig = plt.figure()
+    ax = fig.add_subplot(projection="3d")
 
-        uid = clip.pop("id", None)
+    for m, zlow, zhigh in [("o", -50, -25), ("^", -30, -5)]:
+        xs = randrange(n, 23, 32)
+        ys = randrange(n, 0, 100)
+        zs = randrange(n, zlow, zhigh)
+        ax.scatter(xs, ys, zs, marker=m)
 
-        batch.append(
-            {
-                **clip,
-                "uid": uid,
-                "vector": json.dumps(result.data[0].embedding),
-            }
-        )
+    ax.set_xlabel("X Label")
+    ax.set_ylabel("Y Label")
+    ax.set_zlabel("Z Label")
 
-        if killer.kill_now:
-            print("Graceful exit...")
-            break
+    plt.show()
 
-        if len(batch) >= 100:
-            vector_db.begin()
-            for item in batch:
-                vector_db["clip"].insert(item)
-            vector_db.commit()
-
-            progress_tb.insert(dict(checkpoint=batch[-1]["uid"]))
-            batch = []
-
-    if killer.kill_now:
-        # Milvus no longer available when signal is triggered.
-        batch = []
-    if batch:
-        vector_db.begin()
-        for item in batch:
-            vector_db["clip"].insert(item)
-        vector_db.commit()
-
-        progress_tb.insert(dict(checkpoint=batch[-1]["uid"]))
-
-    sqlite_db.close()
     vector_db.close()
-    memory_db.close()
