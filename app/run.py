@@ -1,22 +1,16 @@
 from typing import List, Literal
 from tqdm import tqdm
-import json
 from sklearn.decomposition import PCA
+from sklearn.manifold import TSNE
+from sklearn.manifold import Isomap
+from umap import UMAP
+import json
 import matplotlib.pyplot as plt
-import numpy as np
 
+from app.services.show_cumulative_variance import show_cumulative_variance
 from app.services.graceful_killer import GracefulKiller
 from app.storage.vector import vector_db
 from app.storage.data import sqlite_db
-
-
-def randrange(n, vmin, vmax):
-    """
-    Helper function to make an array of random numbers having shape (n, )
-    with each number distributed Uniform(vmin, vmax).
-    """
-    return (vmax - vmin) * np.random.rand(n) + vmin
-
 
 if __name__ == "__main__":
     killer = GracefulKiller()
@@ -27,6 +21,18 @@ if __name__ == "__main__":
 
     data: List[List[float]] = []
     geners: List[Literal["male_masculine", "female_feminine", ""]] = []
+    ages: List[
+        Literal[
+            "teens",
+            "twenties",
+            "thirties",
+            "fourties",
+            "fifties",
+            "sixties",
+            "seventies",
+            "",
+        ]
+    ] = []
 
     for clip in tqdm(samples):
         vector_str = clip["vector"]
@@ -37,37 +43,58 @@ if __name__ == "__main__":
         person = sqlite_db["person"].find_one(id=clip["person_id"])
         data.append(json.loads(vector_str))
         geners.append(person["gender"])
+        ages.append(person["age"])
 
+    # PCA
+    print("Processing PCA...")
     n_components = 3
     pca = PCA(n_components=n_components)
     X_pca = pca.fit_transform(data)
-    y = 2048
 
+    # UMAP
+    # print("Processing UMAP...")
+    # umap = UMAP(n_components=3).fit_transform(X_pca)
+
+    # t-SNE
+    # print("Processing t-SNE...")
+    # tsne = TSNE(
+    #     n_components=3,
+    #     learning_rate="auto",
+    #     init="random",
+    #     perplexity=3,
+    # ).fit_transform(X_pca)
+
+    # print("Processing ISOMAP...")
+    # isomap = Isomap(n_components=3).fit_transform(X_pca)
+
+    # Show 3D point plot
     fig = plt.figure()
     ax = fig.add_subplot(projection="3d")
 
     # Use the PCA-transformed data for the 3D scatter plot
     # X_pca has shape (n_samples, n_components) where n_components=3
     # Define colors based on gender
-    colors = []
+    gender_colors = []
     for gender in geners:
         if gender == "male_masculine":
-            colors.append("blue")
+            gender_colors.append("blue")
         elif gender == "female_feminine":
-            colors.append("pink")
+            gender_colors.append("pink")
         else:
-            colors.append("gray")
-    
+            gender_colors.append("gray")
+
+    # TODO Create list based on age, but also consider gender, younger lighter, elder darker
+    age_colors = []
+
     # Create scatter plot with different colors for each gender
-    ax.scatter(X_pca[:, 0], X_pca[:, 1], X_pca[:, 2], c=colors, alpha=0.6)
+    ax.scatter(X_pca[:, 0], X_pca[:, 1], X_pca[:, 2], c=gender_colors, alpha=0.6)
 
-    # TODO: show data points with different color based on gender
+    ax.set_xlabel("dim₁")
+    ax.set_ylabel("dim₂")
+    ax.set_zlabel("dim₃")
+    ax.set_title("PCA of Audio Embeddings (3D)")
 
-    ax.set_xlabel("First Principal Component")
-    ax.set_ylabel("Second Principal Component")
-    ax.set_zlabel("Third Principal Component")
-    ax.set_title("PCA Projection of Audio Embeddings (3D)")
-
+    plt.legend(loc="best")
     plt.show()
 
     vector_db.close()
