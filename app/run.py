@@ -48,7 +48,18 @@ if __name__ == "__main__":
 
     # Use the PCA-transformed data for the 3D scatter plot
     # X_pca has shape (n_samples, n_components) where n_components=3
-    ax.scatter(X_pca[:, 0], X_pca[:, 1], X_pca[:, 2], alpha=0.6)
+    # Define colors based on gender
+    colors = []
+    for gender in geners:
+        if gender == "male_masculine":
+            colors.append("blue")
+        elif gender == "female_feminine":
+            colors.append("pink")
+        else:
+            colors.append("gray")
+    
+    # Create scatter plot with different colors for each gender
+    ax.scatter(X_pca[:, 0], X_pca[:, 1], X_pca[:, 2], c=colors, alpha=0.6)
 
     # TODO: show data points with different color based on gender
 
