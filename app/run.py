@@ -87,10 +87,10 @@ if __name__ == "__main__":
             gender_colors.append("gray")
 
     MALE_ELDER = np.array(mcolors.to_rgb("#1a1995"))
-    MALE_YOUNGER = np.array(mcolors.to_rgb("#67d8e6"))
+    MALE_YOUNGER = np.array(mcolors.to_rgb("#31ea2c"))
 
     FEMALE_ELDER = np.array(mcolors.to_rgb("#9d0000"))
-    FEMALE_YOUNGER = np.array(mcolors.to_rgb("#d057e7"))
+    FEMALE_YOUNGER = np.array(mcolors.to_rgb("#ff9735"))
 
     # Map ages to a 0.0 - 1.0 range (0 = Elder, 1 = Younger)
     # This allows us to interpolate between the two hex colors
@@ -102,14 +102,14 @@ if __name__ == "__main__":
         "fifties": 0.4,
         "sixties": 0.2,
         "seventies": 0.0,
-        "": 0.5, 
+        "": 0.5,
     }
 
     age_gender_colors = []
 
     for gender, age in zip(geners, ages):
         weight = age_weight_map.get(age, 0.5)
-        
+
         if gender == "male_masculine":
             # Linear interpolation: Elder + (Younger - Elder) * weight
             rgb = MALE_ELDER + (MALE_YOUNGER - MALE_ELDER) * weight
@@ -121,11 +121,18 @@ if __name__ == "__main__":
         # If age is unknown, force gray as per your existing logic
         if age == "":
             rgb = mcolors.to_rgb("gray")
-            
+
         age_gender_colors.append(rgb)
 
     # Create scatter plot with different colors for each gender
-    ax.scatter(X_pca[:, 0], X_pca[:, 1], X_pca[:, 2], c=age_gender_colors, alpha=0.6)
+    ax.scatter(
+        X_pca[:, 0],
+        X_pca[:, 1],
+        X_pca[:, 2],
+        c=age_gender_colors,
+        alpha=1.0,
+        s=2,
+    )
 
     ax.set_xlabel("dim₁")
     ax.set_ylabel("dim₂")
@@ -133,12 +140,37 @@ if __name__ == "__main__":
     ax.set_title("PCA of Audio Embeddings (3D)")
 
     legend_elements = [
-        Line2D([0], [0], marker="o", color="w", label="Male (Elder/Younger)", 
-            markerfacecolor="#1a1995", markeredgecolor="#67d8e6", markersize=10),
-        Line2D([0], [0], marker="o", color="w", label="Female (Elder/Younger)", 
-            markerfacecolor="#9d0000", markeredgecolor="#d057e7", markersize=10),
-        Line2D([0], [0], marker="o", color="w", label="Unknown", 
-            markerfacecolor="gray", markersize=10),
+        Line2D(
+            [0],
+            [0],
+            marker="o",
+            color="w",
+            label="Male (Elder/Younger)",
+            markerfacecolor="#1a1995",
+            markeredgecolor="#31ea2c",
+            markersize=10,
+            markeredgewidth=2,
+        ),
+        Line2D(
+            [0],
+            [0],
+            marker="o",
+            color="w",
+            label="Female (Elder/Younger)",
+            markerfacecolor="#9d0000",
+            markeredgecolor="#ff9735",
+            markersize=10,
+            markeredgewidth=2,
+        ),
+        Line2D(
+            [0],
+            [0],
+            marker="o",
+            color="w",
+            label="Unknown",
+            markerfacecolor="gray",
+            markersize=10,
+        ),
     ]
 
     ax.legend(handles=legend_elements, loc="upper right", title="Genders")
