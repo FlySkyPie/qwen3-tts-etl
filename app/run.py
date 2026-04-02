@@ -8,6 +8,7 @@ from matplotlib.lines import Line2D
 import json
 import matplotlib.pyplot as plt
 import matplotlib.colors as mcolors
+import numpy as np
 from colorsys import rgb_to_hls, hls_to_rgb
 from app.services.show_cumulative_variance import show_cumulative_variance
 from app.services.graceful_killer import GracefulKiller
@@ -85,40 +86,42 @@ if __name__ == "__main__":
         else:
             gender_colors.append("gray")
 
-    age_map = {
-        "teens": 0.8,
-        "twenties": 0.7,
-        "thirties": 0.6,
-        "fourties": 0.5,
+    MALE_ELDER = np.array(mcolors.to_rgb("#1a1995"))
+    MALE_YOUNGER = np.array(mcolors.to_rgb("#67d8e6"))
+
+    FEMALE_ELDER = np.array(mcolors.to_rgb("#9d0000"))
+    FEMALE_YOUNGER = np.array(mcolors.to_rgb("#d057e7"))
+
+    # Map ages to a 0.0 - 1.0 range (0 = Elder, 1 = Younger)
+    # This allows us to interpolate between the two hex colors
+    age_weight_map = {
+        "teens": 1.0,
+        "twenties": 0.85,
+        "thirties": 0.7,
+        "fourties": 0.55,
         "fifties": 0.4,
         "sixties": 0.2,
         "seventies": 0.0,
-        "": 0.5,  # Default for unknown age
+        "": 0.5, 
     }
-
-    # TODO male elder -> yonger (#1a1995 -> #67d8e6)
-    # TODO female elder -> yonger (#9d0000 -> #d057e7)
 
     age_gender_colors = []
 
     for gender, age in zip(geners, ages):
-        # 1. Determine base Hue (Blue for male, Pink/Red for female, Gray for unknown)
+        weight = age_weight_map.get(age, 0.5)
+        
         if gender == "male_masculine":
-            h, l, s = rgb_to_hls(*mcolors.to_rgb("#1a1995"))
+            # Linear interpolation: Elder + (Younger - Elder) * weight
+            rgb = MALE_ELDER + (MALE_YOUNGER - MALE_ELDER) * weight
         elif gender == "female_feminine":
-            # Using a deeper pink/hotpink as base to ensure it doesn't wash out when lightened
-            h, l, s = rgb_to_hls(*mcolors.to_rgb("#9d0000"))
+            rgb = FEMALE_ELDER + (FEMALE_YOUNGER - FEMALE_ELDER) * weight
         else:
-            h, l, s = rgb_to_hls(*mcolors.to_rgb("gray"))
+            rgb = mcolors.to_rgb("gray")
 
-        # 2. Override Lightness based on age map
-        # We use the age_map value directly as the Lightness (0.2 is dark, 0.8 is light)
-        target_l = age_map.get(age, 0.5)
-
-        # 3. Convert back to RGB
-        rgb = hls_to_rgb(h, target_l, s)
+        # If age is unknown, force gray as per your existing logic
         if age == "":
             rgb = mcolors.to_rgb("gray")
+            
         age_gender_colors.append(rgb)
 
     # Create scatter plot with different colors for each gender
@@ -130,33 +133,12 @@ if __name__ == "__main__":
     ax.set_title("PCA of Audio Embeddings (3D)")
 
     legend_elements = [
-        Line2D(
-            [0],
-            [0],
-            marker="o",
-            color="w",
-            label="Male",
-            markerfacecolor="#1a1995",
-            markersize=10,
-        ),
-        Line2D(
-            [0],
-            [0],
-            marker="o",
-            color="w",
-            label="Female",
-            markerfacecolor="#9d0000",
-            markersize=10,
-        ),
-        Line2D(
-            [0],
-            [0],
-            marker="o",
-            color="w",
-            label="Unknown",
-            markerfacecolor="gray",
-            markersize=10,
-        ),
+        Line2D([0], [0], marker="o", color="w", label="Male (Elder/Younger)", 
+            markerfacecolor="#1a1995", markeredgecolor="#67d8e6", markersize=10),
+        Line2D([0], [0], marker="o", color="w", label="Female (Elder/Younger)", 
+            markerfacecolor="#9d0000", markeredgecolor="#d057e7", markersize=10),
+        Line2D([0], [0], marker="o", color="w", label="Unknown", 
+            markerfacecolor="gray", markersize=10),
     ]
 
     ax.legend(handles=legend_elements, loc="upper right", title="Genders")
