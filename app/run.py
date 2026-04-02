@@ -4,6 +4,7 @@ from sklearn.decomposition import PCA
 from sklearn.manifold import TSNE
 from sklearn.manifold import Isomap
 from umap import UMAP
+from matplotlib.lines import Line2D
 import json
 import matplotlib.pyplot as plt
 
@@ -94,7 +95,17 @@ if __name__ == "__main__":
     ax.set_zlabel("dim₃")
     ax.set_title("PCA of Audio Embeddings (3D)")
 
-    plt.legend(loc="best")
+    legend_elements = [
+        Line2D([0], [0], marker='o', color='w', label='Male',
+               markerfacecolor='blue', markersize=10),
+        Line2D([0], [0], marker='o', color='w', label='Female',
+               markerfacecolor='pink', markersize=10),
+        Line2D([0], [0], marker='o', color='w', label='Unknown',
+               markerfacecolor='gray', markersize=10),
+    ]
+
+    ax.legend(handles=legend_elements, loc='upper right', title="Genders")
+    
     plt.show()
 
     vector_db.close()
