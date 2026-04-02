@@ -29,7 +29,11 @@ if __name__ == "__main__":
     data: List[List[float]] = []
 
     for clip in tqdm(samples):
-        data.append(json.loads(clip["vector"]))
+        vector_str = clip["vector"]
+        if vector_str is not None:
+            data.append(json.loads(vector_str))
+        else:
+            print(f"Warning: Skipping clip with None vector: {clip}")
 
     n_components = 3
     pca = PCA(n_components=n_components)
@@ -37,21 +41,19 @@ if __name__ == "__main__":
     y = 2048
 
     # TODO: Show PCA projected data into 3d plot
-
-    n = 100
+    
     fig = plt.figure()
     ax = fig.add_subplot(projection="3d")
-
-    for m, zlow, zhigh in [("o", -50, -25), ("^", -30, -5)]:
-        xs = randrange(n, 23, 32)
-        ys = randrange(n, 0, 100)
-        zs = randrange(n, zlow, zhigh)
-        ax.scatter(xs, ys, zs, marker=m)
-
-    ax.set_xlabel("X Label")
-    ax.set_ylabel("Y Label")
-    ax.set_zlabel("Z Label")
-
+    
+    # Use the PCA-transformed data for the 3D scatter plot
+    # X_pca has shape (n_samples, n_components) where n_components=3
+    ax.scatter(X_pca[:, 0], X_pca[:, 1], X_pca[:, 2], alpha=0.6)
+    
+    ax.set_xlabel("First Principal Component")
+    ax.set_ylabel("Second Principal Component")
+    ax.set_zlabel("Third Principal Component")
+    ax.set_title("PCA Projection of Audio Embeddings (3D)")
+    
     plt.show()
 
     vector_db.close()
