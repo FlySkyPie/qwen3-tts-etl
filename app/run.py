@@ -36,6 +36,8 @@ if __name__ == "__main__":
     X_pca = pca.fit_transform(data)
     y = 2048
 
+    # TODO: Show PCA projected data into 3d plot
+
     n = 100
     fig = plt.figure()
     ax = fig.add_subplot(projection="3d")
