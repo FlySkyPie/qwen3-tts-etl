@@ -1,0 +1,23 @@
+[project]
+name = "etl_02_clips-to-vector"
+version = "0.1.0"
+description = "Default template for PDM package"
+authors = [{ name = "Wei Ji (FlySkyPie)", email = "c445dj544@gmail.com" }]
+dependencies = [
+    "python-datauri>=3.0.2",
+    "openai>=2.29.0",
+    "dataset>=1.6.2",
+    "setuptools<70.0.0",
+    "tqdm>=4.67.3",
+
+]
+requires-python = "==3.12.*"
+readme = "README.md"
+license = { text = "MIT" }
+
+
+[tool.pdm]
+distribution = false
+
+[tool.pdm.scripts]
+start.cmd = "python -m app.run"
