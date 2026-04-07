@@ -26,3 +26,4 @@ distribution = false
 
 [tool.pdm.scripts]
 start.cmd = "python -m app.run"
+"show:curve" = "python -m app.cumulative_variance"
