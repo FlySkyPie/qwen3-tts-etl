@@ -1,32 +1,19 @@
-# Voice to Vector process
+# Visualization
 
 ## Goal
 
 This module used to do ETL process of:
 
-- Extract: Mozilla Common Voice dataset (stored in `sqlite.db`)
-- Transform: `*.mp3` (Audio) → (Embedding) → Vector 
-- Load: Milvus (Vector database)
+- Extract: Embedding Vector and labels (stored in `sqlite.db` and `vector.db`)
+- Transform: PCA and other manifold learning methods.
+- Load: Visualization
 
 So that we can do further processes:
 
-- Evaluate certain Voice Embedding model.
-- Study dataset features.
+- Observe features of Embedding space.
+- Identified components from Cumulative explained variance plot.
 
 ## Preparation
-
-### Embedding Instance
-
-```shell
-cd dev
-docker compose up
-```
-
-This would setup following server:
-
-https://github.com/FlySkyPie/qwen3-voice-embedding-server
-
-It would running `marksverdhei/Qwen3-Voice-Embedding-12Hz-1.7B-onnx` voice embedding model with OpenAI-compatible API.
 
 ### Data
 
@@ -34,12 +21,14 @@ Those files are not tracked by Git, you need to setup first before run time scri
 
 ```
 data/
+├── vector.db
 └── clips.db
 ```
 
 ## Usage
 
 ```shell
-pnpm install
-pnpm run start
+pdm install
+pdm run start
+pdm run show:curve
 ```

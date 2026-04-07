@@ -40,6 +40,6 @@ data/
 ## Usage
 
 ```shell
-pnpm install
-pnpm run start
+pdm install
+pdm run start
 ```
